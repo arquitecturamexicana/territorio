@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title></title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="data/RegionesCONANP_2.js"></script>
+        <script src="data/reasDestinadasVoluntariamentealaConservacin_3.js"></script>
+        <script src="data/Santuariosreas_naturales_protegidas_4.js"></script>
+        <script src="data/ReservasdelabiosferadeMxicoreas_naturales_protegidas_5.js"></script>
+        <script src="data/ParquesnacionalesdeMxicoreas_naturales_protegidas_6.js"></script>
+        <script src="data/MonumentosNaturalesreas_naturales_protegidas_7.js"></script>
+        <script src="data/reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8.js"></script>
+        <script src="data/reasdeProteccindeFlorayFaunareas_naturales_protegidas_9.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:14, minZoom:5
+        })
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // add class to format popup if it contains media
+		function addClassToPopupIfMedia(content, popup) {
+			var tempDiv = document.createElement('div');
+			tempDiv.innerHTML = content;
+			if (tempDiv.querySelector('td img')) {
+				popup._contentNode.classList.add('media');
+					// Delay to force the redraw
+					setTimeout(function() {
+						popup.update();
+					}, 10);
+			} else {
+				popup._contentNode.classList.remove('media');
+			}
+		}
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+            if (bounds_group.getLayers().length) {
+                map.fitBounds(bounds_group.getBounds());
+            }
+        }
+        map.createPane('pane_GoogleSatellite_0');
+        map.getPane('pane_GoogleSatellite_0').style.zIndex = 400;
+        var layer_GoogleSatellite_0 = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+            pane: 'pane_GoogleSatellite_0',
+            opacity: 1.0,
+            attribution: '',
+            minZoom: 5,
+            maxZoom: 14,
+            minNativeZoom: 0,
+            maxNativeZoom: 22
+        });
+        layer_GoogleSatellite_0;
+        map.createPane('pane_CartoDarkMatter_1');
+        map.getPane('pane_CartoDarkMatter_1').style.zIndex = 401;
+        var layer_CartoDarkMatter_1 = L.tileLayer('https://a.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}@2x.png?key=cb1_3ows_1_a5c1ff090da2b248c0ecb1d2', {
+            pane: 'pane_CartoDarkMatter_1',
+            opacity: 1.0,
+            attribution: '',
+            minZoom: 5,
+            maxZoom: 14,
+            minNativeZoom: 0,
+            maxNativeZoom: 19
+        });
+        layer_CartoDarkMatter_1;
+        map.addLayer(layer_CartoDarkMatter_1);
+        function pop_RegionesCONANP_2(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2"><strong>REGION</strong><br />' + (feature.properties['REGION'] !== null ? autolinker.link(String(feature.properties['REGION']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Hectares</th>\
+                        <td>' + (feature.properties['Hectares'] !== null ? autolinker.link(String(feature.properties['Hectares']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_RegionesCONANP_2_0() {
+            return {
+                pane: 'pane_RegionesCONANP_2',
+                opacity: 1,
+                color: 'rgba(202,202,202,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(202,202,202,0.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_RegionesCONANP_2');
+        map.getPane('pane_RegionesCONANP_2').style.zIndex = 402;
+        map.getPane('pane_RegionesCONANP_2').style['mix-blend-mode'] = 'normal';
+        var layer_RegionesCONANP_2 = new L.geoJson(json_RegionesCONANP_2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_RegionesCONANP_2',
+            layerName: 'layer_RegionesCONANP_2',
+            pane: 'pane_RegionesCONANP_2',
+            onEachFeature: pop_RegionesCONANP_2,
+            style: style_RegionesCONANP_2_0,
+        });
+        bounds_group.addLayer(layer_RegionesCONANP_2);
+        map.addLayer(layer_RegionesCONANP_2);
+        function pop_reasDestinadasVoluntariamentealaConservacin_3(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">ESTADO</th>\
+                        <td>' + (feature.properties['ESTADO'] !== null ? autolinker.link(String(feature.properties['ESTADO']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">MUNICIPIO</th>\
+                        <td>' + (feature.properties['MUNICIPIO'] !== null ? autolinker.link(String(feature.properties['MUNICIPIO']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">FECHA_EXP</th>\
+                        <td>' + (feature.properties['FECHA_EXP'] !== null ? autolinker.link(String(feature.properties['FECHA_EXP']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">VIGENCIA</th>\
+                        <td>' + (feature.properties['VIGENCIA'] !== null ? autolinker.link(String(feature.properties['VIGENCIA']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">FUENTE</th>\
+                        <td>' + (feature.properties['FUENTE'] !== null ? autolinker.link(String(feature.properties['FUENTE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">ECOSISTEMA</th>\
+                        <td>' + (feature.properties['ECOSISTEMA'] !== null ? autolinker.link(String(feature.properties['ECOSISTEMA']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">NOM_059</th>\
+                        <td>' + (feature.properties['NOM_059'] !== null ? autolinker.link(String(feature.properties['NOM_059']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">TIPO_PROP</th>\
+                        <td>' + (feature.properties['TIPO_PROP'] !== null ? autolinker.link(String(feature.properties['TIPO_PROP']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_reasDestinadasVoluntariamentealaConservacin_3_0() {
+            return {
+                pane: 'pane_reasDestinadasVoluntariamentealaConservacin_3',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(166,66,0,0.6666666666666666)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_reasDestinadasVoluntariamentealaConservacin_3');
+        map.getPane('pane_reasDestinadasVoluntariamentealaConservacin_3').style.zIndex = 403;
+        map.getPane('pane_reasDestinadasVoluntariamentealaConservacin_3').style['mix-blend-mode'] = 'normal';
+        var layer_reasDestinadasVoluntariamentealaConservacin_3 = new L.geoJson(json_reasDestinadasVoluntariamentealaConservacin_3, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_reasDestinadasVoluntariamentealaConservacin_3',
+            layerName: 'layer_reasDestinadasVoluntariamentealaConservacin_3',
+            pane: 'pane_reasDestinadasVoluntariamentealaConservacin_3',
+            onEachFeature: pop_reasDestinadasVoluntariamentealaConservacin_3,
+            style: style_reasDestinadasVoluntariamentealaConservacin_3_0,
+        });
+        bounds_group.addLayer(layer_reasDestinadasVoluntariamentealaConservacin_3);
+        map.addLayer(layer_reasDestinadasVoluntariamentealaConservacin_3);
+        function pop_Santuariosreas_naturales_protegidas_4(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2"><strong>NOMBRE</strong><br />' + (feature.properties['NOMBRE'] !== null ? autolinker.link(String(feature.properties['NOMBRE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">ESTADOS</th>\
+                        <td>' + (feature.properties['ESTADOS'] !== null ? autolinker.link(String(feature.properties['ESTADOS']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">REGION</th>\
+                        <td>' + (feature.properties['REGION'] !== null ? autolinker.link(String(feature.properties['REGION']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">SUPERFICIE</th>\
+                        <td>' + (feature.properties['SUPERFICIE'] !== null ? autolinker.link(String(feature.properties['SUPERFICIE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Santuariosreas_naturales_protegidas_4_0() {
+            return {
+                pane: 'pane_Santuariosreas_naturales_protegidas_4',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(92,230,160,0.6980392156862745)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Santuariosreas_naturales_protegidas_4');
+        map.getPane('pane_Santuariosreas_naturales_protegidas_4').style.zIndex = 404;
+        map.getPane('pane_Santuariosreas_naturales_protegidas_4').style['mix-blend-mode'] = 'normal';
+        var layer_Santuariosreas_naturales_protegidas_4 = new L.geoJson(json_Santuariosreas_naturales_protegidas_4, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Santuariosreas_naturales_protegidas_4',
+            layerName: 'layer_Santuariosreas_naturales_protegidas_4',
+            pane: 'pane_Santuariosreas_naturales_protegidas_4',
+            onEachFeature: pop_Santuariosreas_naturales_protegidas_4,
+            style: style_Santuariosreas_naturales_protegidas_4_0,
+        });
+        bounds_group.addLayer(layer_Santuariosreas_naturales_protegidas_4);
+        map.addLayer(layer_Santuariosreas_naturales_protegidas_4);
+        function pop_ReservasdelabiosferadeMxicoreas_naturales_protegidas_5(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2"><strong>NOMBRE</strong><br />' + (feature.properties['NOMBRE'] !== null ? autolinker.link(String(feature.properties['NOMBRE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">ESTADOS</th>\
+                        <td>' + (feature.properties['ESTADOS'] !== null ? autolinker.link(String(feature.properties['ESTADOS']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">REGION</th>\
+                        <td>' + (feature.properties['REGION'] !== null ? autolinker.link(String(feature.properties['REGION']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">SUPERFICIE</th>\
+                        <td>' + (feature.properties['SUPERFICIE'] !== null ? autolinker.link(String(feature.properties['SUPERFICIE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_ReservasdelabiosferadeMxicoreas_naturales_protegidas_5_0() {
+            return {
+                pane: 'pane_ReservasdelabiosferadeMxicoreas_naturales_protegidas_5',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(27,107,70,0.45098039215686275)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_ReservasdelabiosferadeMxicoreas_naturales_protegidas_5');
+        map.getPane('pane_ReservasdelabiosferadeMxicoreas_naturales_protegidas_5').style.zIndex = 405;
+        map.getPane('pane_ReservasdelabiosferadeMxicoreas_naturales_protegidas_5').style['mix-blend-mode'] = 'normal';
+        var layer_ReservasdelabiosferadeMxicoreas_naturales_protegidas_5 = new L.geoJson(json_ReservasdelabiosferadeMxicoreas_naturales_protegidas_5, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_ReservasdelabiosferadeMxicoreas_naturales_protegidas_5',
+            layerName: 'layer_ReservasdelabiosferadeMxicoreas_naturales_protegidas_5',
+            pane: 'pane_ReservasdelabiosferadeMxicoreas_naturales_protegidas_5',
+            onEachFeature: pop_ReservasdelabiosferadeMxicoreas_naturales_protegidas_5,
+            style: style_ReservasdelabiosferadeMxicoreas_naturales_protegidas_5_0,
+        });
+        bounds_group.addLayer(layer_ReservasdelabiosferadeMxicoreas_naturales_protegidas_5);
+        map.addLayer(layer_ReservasdelabiosferadeMxicoreas_naturales_protegidas_5);
+        function pop_ParquesnacionalesdeMxicoreas_naturales_protegidas_6(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2"><strong>NOMBRE</strong><br />' + (feature.properties['NOMBRE'] !== null ? autolinker.link(String(feature.properties['NOMBRE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">ESTADOS</th>\
+                        <td>' + (feature.properties['ESTADOS'] !== null ? autolinker.link(String(feature.properties['ESTADOS']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">REGION</th>\
+                        <td>' + (feature.properties['REGION'] !== null ? autolinker.link(String(feature.properties['REGION']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">SUPERFICIE</th>\
+                        <td>' + (feature.properties['SUPERFICIE'] !== null ? autolinker.link(String(feature.properties['SUPERFICIE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_ParquesnacionalesdeMxicoreas_naturales_protegidas_6_0() {
+            return {
+                pane: 'pane_ParquesnacionalesdeMxicoreas_naturales_protegidas_6',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(104,184,51,0.6)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_ParquesnacionalesdeMxicoreas_naturales_protegidas_6');
+        map.getPane('pane_ParquesnacionalesdeMxicoreas_naturales_protegidas_6').style.zIndex = 406;
+        map.getPane('pane_ParquesnacionalesdeMxicoreas_naturales_protegidas_6').style['mix-blend-mode'] = 'normal';
+        var layer_ParquesnacionalesdeMxicoreas_naturales_protegidas_6 = new L.geoJson(json_ParquesnacionalesdeMxicoreas_naturales_protegidas_6, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_ParquesnacionalesdeMxicoreas_naturales_protegidas_6',
+            layerName: 'layer_ParquesnacionalesdeMxicoreas_naturales_protegidas_6',
+            pane: 'pane_ParquesnacionalesdeMxicoreas_naturales_protegidas_6',
+            onEachFeature: pop_ParquesnacionalesdeMxicoreas_naturales_protegidas_6,
+            style: style_ParquesnacionalesdeMxicoreas_naturales_protegidas_6_0,
+        });
+        bounds_group.addLayer(layer_ParquesnacionalesdeMxicoreas_naturales_protegidas_6);
+        map.addLayer(layer_ParquesnacionalesdeMxicoreas_naturales_protegidas_6);
+        function pop_MonumentosNaturalesreas_naturales_protegidas_7(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2"><strong>NOMBRE</strong><br />' + (feature.properties['NOMBRE'] !== null ? autolinker.link(String(feature.properties['NOMBRE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">ESTADOS</th>\
+                        <td>' + (feature.properties['ESTADOS'] !== null ? autolinker.link(String(feature.properties['ESTADOS']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">REGION</th>\
+                        <td>' + (feature.properties['REGION'] !== null ? autolinker.link(String(feature.properties['REGION']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">SUPERFICIE</th>\
+                        <td>' + (feature.properties['SUPERFICIE'] !== null ? autolinker.link(String(feature.properties['SUPERFICIE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_MonumentosNaturalesreas_naturales_protegidas_7_0() {
+            return {
+                pane: 'pane_MonumentosNaturalesreas_naturales_protegidas_7',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(92,230,160,0.6980392156862745)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_MonumentosNaturalesreas_naturales_protegidas_7');
+        map.getPane('pane_MonumentosNaturalesreas_naturales_protegidas_7').style.zIndex = 407;
+        map.getPane('pane_MonumentosNaturalesreas_naturales_protegidas_7').style['mix-blend-mode'] = 'normal';
+        var layer_MonumentosNaturalesreas_naturales_protegidas_7 = new L.geoJson(json_MonumentosNaturalesreas_naturales_protegidas_7, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_MonumentosNaturalesreas_naturales_protegidas_7',
+            layerName: 'layer_MonumentosNaturalesreas_naturales_protegidas_7',
+            pane: 'pane_MonumentosNaturalesreas_naturales_protegidas_7',
+            onEachFeature: pop_MonumentosNaturalesreas_naturales_protegidas_7,
+            style: style_MonumentosNaturalesreas_naturales_protegidas_7_0,
+        });
+        bounds_group.addLayer(layer_MonumentosNaturalesreas_naturales_protegidas_7);
+        map.addLayer(layer_MonumentosNaturalesreas_naturales_protegidas_7);
+        function pop_reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2"><strong>NOMBRE</strong><br />' + (feature.properties['NOMBRE'] !== null ? autolinker.link(String(feature.properties['NOMBRE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">ESTADOS</th>\
+                        <td>' + (feature.properties['ESTADOS'] !== null ? autolinker.link(String(feature.properties['ESTADOS']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">REGION</th>\
+                        <td>' + (feature.properties['REGION'] !== null ? autolinker.link(String(feature.properties['REGION']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">SUPERFICIE</th>\
+                        <td>' + (feature.properties['SUPERFICIE'] !== null ? autolinker.link(String(feature.properties['SUPERFICIE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8_0() {
+            return {
+                pane: 'pane_reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(74,155,127,0.5882352941176471)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8');
+        map.getPane('pane_reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8').style.zIndex = 408;
+        map.getPane('pane_reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8').style['mix-blend-mode'] = 'normal';
+        var layer_reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8 = new L.geoJson(json_reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8',
+            layerName: 'layer_reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8',
+            pane: 'pane_reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8',
+            onEachFeature: pop_reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8,
+            style: style_reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8_0,
+        });
+        bounds_group.addLayer(layer_reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8);
+        map.addLayer(layer_reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8);
+        function pop_reasdeProteccindeFlorayFaunareas_naturales_protegidas_9(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2"><strong>NOMBRE</strong><br />' + (feature.properties['NOMBRE'] !== null ? autolinker.link(String(feature.properties['NOMBRE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">ESTADOS</th>\
+                        <td>' + (feature.properties['ESTADOS'] !== null ? autolinker.link(String(feature.properties['ESTADOS']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">REGION</th>\
+                        <td>' + (feature.properties['REGION'] !== null ? autolinker.link(String(feature.properties['REGION']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">SUPERFICIE</th>\
+                        <td>' + (feature.properties['SUPERFICIE'] !== null ? autolinker.link(String(feature.properties['SUPERFICIE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_reasdeProteccindeFlorayFaunareas_naturales_protegidas_9_0() {
+            return {
+                pane: 'pane_reasdeProteccindeFlorayFaunareas_naturales_protegidas_9',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(46,139,87,0.5019607843137255)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_reasdeProteccindeFlorayFaunareas_naturales_protegidas_9');
+        map.getPane('pane_reasdeProteccindeFlorayFaunareas_naturales_protegidas_9').style.zIndex = 409;
+        map.getPane('pane_reasdeProteccindeFlorayFaunareas_naturales_protegidas_9').style['mix-blend-mode'] = 'normal';
+        var layer_reasdeProteccindeFlorayFaunareas_naturales_protegidas_9 = new L.geoJson(json_reasdeProteccindeFlorayFaunareas_naturales_protegidas_9, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_reasdeProteccindeFlorayFaunareas_naturales_protegidas_9',
+            layerName: 'layer_reasdeProteccindeFlorayFaunareas_naturales_protegidas_9',
+            pane: 'pane_reasdeProteccindeFlorayFaunareas_naturales_protegidas_9',
+            onEachFeature: pop_reasdeProteccindeFlorayFaunareas_naturales_protegidas_9,
+            style: style_reasdeProteccindeFlorayFaunareas_naturales_protegidas_9_0,
+        });
+        bounds_group.addLayer(layer_reasdeProteccindeFlorayFaunareas_naturales_protegidas_9);
+        map.addLayer(layer_reasdeProteccindeFlorayFaunareas_naturales_protegidas_9);
+        var overlaysTree = [
+            {label: '<img src="legend/reasdeProteccindeFlorayFaunareas_naturales_protegidas_9.png" /> Áreas de Protección de Flora y Fauna — reas_naturales_protegidas', layer: layer_reasdeProteccindeFlorayFaunareas_naturales_protegidas_9},
+            {label: '<img src="legend/reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8.png" /> Áreas de Protección de Recursos Naturales — reas_naturales_protegidas', layer: layer_reasdeProteccindeRecursosNaturalesreas_naturales_protegidas_8},
+            {label: '<img src="legend/MonumentosNaturalesreas_naturales_protegidas_7.png" /> Monumentos Naturales — reas_naturales_protegidas', layer: layer_MonumentosNaturalesreas_naturales_protegidas_7},
+            {label: '<img src="legend/ParquesnacionalesdeMxicoreas_naturales_protegidas_6.png" /> Parques nacionales de México — reas_naturales_protegidas', layer: layer_ParquesnacionalesdeMxicoreas_naturales_protegidas_6},
+            {label: '<img src="legend/ReservasdelabiosferadeMxicoreas_naturales_protegidas_5.png" /> Reservas de la biosfera de México — reas_naturales_protegidas', layer: layer_ReservasdelabiosferadeMxicoreas_naturales_protegidas_5},
+            {label: '<img src="legend/Santuariosreas_naturales_protegidas_4.png" /> Santuarios — reas_naturales_protegidas', layer: layer_Santuariosreas_naturales_protegidas_4},
+            {label: '<img src="legend/reasDestinadasVoluntariamentealaConservacin_3.png" /> Áreas Destinadas Voluntariamente a la Conservación', layer: layer_reasDestinadasVoluntariamentealaConservacin_3},
+            {label: '<img src="legend/RegionesCONANP_2.png" /> Regiones CONANP', layer: layer_RegionesCONANP_2},
+            {label: "Carto Dark Matter", layer: layer_CartoDarkMatter_1},
+            {label: "Google Satellite", layer: layer_GoogleSatellite_0},]
+        var lay = L.control.layers.tree(null, overlaysTree,{
+            //namedToggle: true,
+            //selectorBack: false,
+            //closedSymbol: '&#8862; &#x1f5c0;',
+            //openedSymbol: '&#8863; &#x1f5c1;',
+            //collapseAll: 'Collapse all',
+            //expandAll: 'Expand all',
+            collapsed: true,
+        });
+        lay.addTo(map);
+        setBounds();
+        </script>
+    </body>
+</html>
